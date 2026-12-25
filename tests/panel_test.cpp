@@ -53,6 +53,50 @@ void settle(Workspace& workspace) {
     workspace.poll();
 }
 
+/// Press and release the left button, as the DAW window would report it.
+void click(Panel& panel, double x, double y) {
+    const CPoint where(x, y);
+    MouseDownEvent down(where, MouseButton::Left);
+    panel.dispatchEvent(down);
+    MouseUpEvent up(where, MouseButton::Left);
+    panel.dispatchEvent(up);
+}
+
+/// Buttons that replace their own page or list must survive their own click.
+bool clicksWork(Workspace& workspace) {
+    Form form;
+    form.prompt = "Bass";
+    int changes = 0;
+    const auto panel = makeOwned<Panel>(workspace, form, [&] { ++changes; });
+    const auto frame = makeOwned<CFrame>(CRect(0, 0, kPanelWidth, kPanelHeight), nullptr);
+    panel->attached(frame);
+    const auto expect = [](bool holds, const char* what) {
+        if (!holds)
+            std::printf("click failed: %s\n", what);
+        return holds;
+    };
+    const auto activeRow = [&] {
+        const auto rows = workspace.takes();
+        return std::find_if(rows.begin(), rows.end(), [](const TakeRow& row) { return row.active; }) - rows.begin();
+    };
+    const double list = 64 + 394 + 4 + 14;
+    click(*panel, 60, 64 + 240);
+    bool good = expect(changes == 1 && !form.instrumental, "instrumental");
+    click(*panel, 60, list);
+    good = expect(activeRow() == static_cast<long>(workspace.takes().size()), "original") && good;
+    click(*panel, 60, list + 3 * 28);
+    good = expect(activeRow() == 2, "third song") && good;
+    for (const double link : {300.0, 60.0, 60.0})
+        click(*panel, link, kPanelHeight - 16);
+    const auto before = workspace.takes().size();
+    click(*panel, kPanelWidth / 2, 64 + 286);
+    good = expect(workspace.session().state().busy, "generate") && good;
+    settle(workspace);
+    good = expect(workspace.takes().size() == before + 1, "new song") && good;
+    panel->removed(frame);
+    return good;
+}
+
 } // namespace
 
 int main(int count, char** arguments) {
@@ -83,6 +127,7 @@ int main(int count, char** arguments) {
         project.workspace().choose(1);
         std::filesystem::remove(project.workspace().takes().at(0).file);
         good = drawPages(project.workspace(), "ara", folder) && good;
+        good = clicksWork(project.workspace()) && good;
     }
     VSTGUI::exit();
     return good ? 0 : 1;
