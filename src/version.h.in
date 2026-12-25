@@ -1,0 +1,15 @@
+#pragma once
+
+namespace bridge {
+
+inline constexpr auto kPlugInName = "Music Generator Bridge";
+inline constexpr auto kManufacturer = "rabbitfire media creation";
+inline constexpr auto kVersion = "@PROJECT_VERSION@";
+inline constexpr auto kWebsite = "https://github.com/rabbitfiremediacreation/music-generator-desktop";
+
+} // namespace bridge
+
+#define BRIDGE_VERSION_STRING "@PROJECT_VERSION@"
+#define BRIDGE_NAME_STRING "Music Generator Bridge"
+#define BRIDGE_VENDOR_STRING "rabbitfire media creation"
+#define BRIDGE_URL_STRING "https://github.com/rabbitfiremediacreation/music-generator-desktop"
