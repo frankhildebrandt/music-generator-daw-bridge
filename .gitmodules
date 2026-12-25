@@ -1,0 +1,16 @@
+[submodule "external/ARA_SDK"]
+	path = external/ARA_SDK
+	url = https://github.com/Celemony/ARA_SDK.git
+	shallow = true
+[submodule "external/vst3sdk"]
+	path = external/vst3sdk
+	url = https://github.com/steinbergmedia/vst3sdk.git
+	shallow = true
+[submodule "external/cpp-httplib"]
+	path = external/cpp-httplib
+	url = https://github.com/yhirose/cpp-httplib.git
+	shallow = true
+[submodule "external/json"]
+	path = external/json
+	url = https://github.com/nlohmann/json.git
+	shallow = true
